@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp QR Code Generator | Free Tool</title>
+    <style>
+        /* CSS Section */
+        :root {
+            --wa-green: #25D366;
+            --wa-dark-green: #128C7E;
+            --light-bg: #f0f2f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .header img {
+            width: 60px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--wa-dark-green);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #444;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: none;
+            height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--wa-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--wa-dark-green);
+        }
+
+        #qr-result {
+            margin-top: 25px;
+            display: none;
+            padding: 15px;
+            border: 2px dashed var(--wa-green);
+            border-radius: 10px;
+        }
+
+        #qr-image {
+            width: 200px;
+            height: 200px;
+            margin-bottom: 15px;
+        }
+
+        .download-btn {
+            background-color: #34b7f1;
+            margin-top: 5px;
+        }
+
+        .footer-text {
+            font-size: 12px;
+            color: #777;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA Logo">
+        <h2>WhatsApp QR Code Generator</h2>
+    </div>
+
+    <!-- Number Input -->
+    <div class="input-group">
+        <label>Mobile Number (with country code)</label>
+        <input type="text" id="phone" placeholder="Example: 923001234567" />
+    </div>
+
+    <!-- Message Input -->
+    <div class="input-group">
+        <label>Pre-filled Message (Optional)</label>
+        <textarea id="message" placeholder="Hi, I'm interested in your service..."></textarea>
+    </div>
+
+    <button onclick="generateQR()">Generate QR Code</button>
+
+    <!-- Result Area -->
+    <div id="qr-result">
+        <img src="" id="qr-image" alt="QR Code">
+        <p style="font-size: 14px; color: #555;">Scan this to start chat!</p>
+        <button class="download-btn" onclick="downloadQR()">Download QR Code</button>
+    </div>
+
+    <p class="footer-text">Bahi, isay doston ke sath share karein! ❤️</p>
+</div>
+
+<script>
+    // JS Section
+    function generateQR() {
+        const phone = document.getElementById('phone').value.trim();
+        const message = document.getElementById('message').value.trim();
+        const qrResult = document.getElementById('qr-result');
+        const qrImage = document.getElementById('qr-image');
+
+        if (phone === "") {
+            alert("Bahi, mobile number to likhen!");
+            return;
+        }
+
+        // WhatsApp Link Logic
+        // Format: https://wa.me/number?text=encodedmessage
+        const waLink = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+        // Free QR API Link (GoQR.me API)
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(waLink)}`;
+
+        // Display QR
+        qrImage.src = qrApiUrl;
+        qrResult.style.display = 'block';
+    }
+
+    // Function to download QR Code image
+    async function downloadQR() {
+        const qrImage = document.getElementById('qr-image');
+        const response = await fetch(qrImage.src);
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'whatsapp-qr-code.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+</script>
+
+</body>
+</html>
